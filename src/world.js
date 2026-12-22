@@ -4,6 +4,7 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
 import { EffectComposer, RenderPass, EffectPass, BloomEffect, DepthOfFieldEffect, VignetteEffect, NoiseEffect, ToneMappingEffect, ToneMappingMode, SMAAEffect, BlendFunction } from 'postprocessing';
 import { N8AOPostPass } from 'n8ao';
+import { tall, lite } from './device.js';
 import { Book } from './book.js';
 import { Portal } from './portal.js';
 import { Storm, Taxicab, Beads } from './pieces.js';
@@ -80,12 +81,12 @@ export async function createWorld(canvas, onProgress) {
   renderer.toneMapping = THREE.NoToneMapping;
   const scene = new THREE.Scene();
   scene.background = new THREE.Color('#070504');
-  scene.fog = new THREE.Fog('#070504', 9, 21);
+  scene.fog = new THREE.Fog('#070504', tall ? 14 : 9, tall ? 30 : 21);
   hdr.mapping = THREE.EquirectangularReflectionMapping;
   scene.environment = hdr;
   scene.environmentIntensity = 0.3;
   scene.environmentRotation.y = 2.2;
-  const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 60);
+  const camera = new THREE.PerspectiveCamera(tall ? 46 : 35, 1, 0.1, 60);
 
   // --- desk and everything on it
   const table = new THREE.Mesh(
@@ -231,7 +232,7 @@ export async function createWorld(canvas, onProgress) {
   key.position.set(LAMP.x - 0.25, LAMP.y + 3.3, LAMP.z - 0.1);
   key.target.position.set(-0.4, 0, 0.3);
   key.castShadow = true;
-  key.shadow.mapSize.set(2048, 2048);
+  key.shadow.mapSize.setScalar(lite ? 1024 : 2048);
   key.shadow.camera.near = 0.6;
   key.shadow.camera.far = 16;
   key.shadow.bias = -0.0006;
@@ -254,7 +255,7 @@ export async function createWorld(canvas, onProgress) {
   moon.target.position.set(-1.2, 0, 0.6);
   moon.map = new THREE.CanvasTexture(barC);
   moon.castShadow = true;
-  moon.shadow.mapSize.set(1024, 1024);
+  moon.shadow.mapSize.setScalar(lite ? 512 : 1024);
   moon.shadow.bias = -0.0008;
   moon.shadow.normalBias = 0.02;
   moon.shadow.radius = 4;
@@ -295,8 +296,9 @@ export async function createWorld(canvas, onProgress) {
   ao.configuration.halfRes = true;
   ao.configuration.gammaCorrection = false;
   ao.setQualityMode('Medium');
+  ao.enabled = !lite;
   composer.addPass(ao);
-  const dof = new DepthOfFieldEffect(camera, { focusDistance: 6, focusRange: 3, bokehScale: 3.2, resolutionScale: 0.6 });
+  const dof = new DepthOfFieldEffect(camera, { focusDistance: 6, focusRange: 3, bokehScale: 3.2, resolutionScale: lite ? 0.4 : 0.6 });
   const dofPass = new EffectPass(camera, dof);
   composer.addPass(dofPass);
   const bloom = new BloomEffect({ mipmapBlur: true, luminanceThreshold: 0.92, luminanceSmoothing: 0.25, intensity: 0.75, radius: 0.72 });
@@ -305,11 +307,16 @@ export async function createWorld(canvas, onProgress) {
   const vignette = new VignetteEffect({ offset: 0.24, darkness: 0.5 });
   composer.addPass(new EffectPass(camera, bloom, new ToneMappingEffect({ mode: ToneMappingMode.NEUTRAL }), vignette, grain, new SMAAEffect()));
 
-  const q = { dpr: Math.min(devicePixelRatio, 1.75) };
+  const q = { dpr: Math.min(devicePixelRatio, lite ? 1.6 : 1.75) };
+  let size = '';
   const resize = () => {
+    // measured from the canvas, which ignores a phone's address bar sliding in and out
+    const { clientWidth: cw, clientHeight: ch } = canvas;
+    if (size === `${cw}|${ch}|${q.dpr}`) return;
+    size = `${cw}|${ch}|${q.dpr}`;
     renderer.setPixelRatio(q.dpr);
-    composer.setSize(innerWidth, innerHeight);
-    camera.aspect = innerWidth / innerHeight;
+    composer.setSize(cw, ch, false);
+    camera.aspect = cw / ch;
     camera.updateProjectionMatrix();
     dustMat.uniforms.uPx.value = q.dpr;
   };

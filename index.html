@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>The Notebook Before the World Noticed</title>
 <meta name="description" content="An interactive 3D story of Srinivasa Ramanujan, from a temple town in South India to Cambridge. Made for Ramanujan week.">
 <link rel="canonical" href="https://ramanujan-notebook.pages.dev/">
@@ -30,16 +30,16 @@
   <section class="beat left hero" id="hero">
     <h1>The Notebook Before the World Noticed</h1>
     <p>Srinivasa Ramanujan, from a temple town in South India to the letter that Cambridge could not ignore.</p>
-    <p class="soft">Scroll, or press <kbd>→</kbd></p>
+    <p class="soft"><span class="keys">Scroll, or press <kbd>→</kbd></span><span class="touch">Swipe up to begin</span></p>
   </section>
 </main>
 <div id="track" aria-hidden="true"></div>
 
 <nav id="ruler" aria-label="Timeline"><div class="ticks" aria-hidden="true"></div><div class="marker" aria-hidden="true"><span></span></div></nav>
 <div id="tools">
-  <button id="sound" type="button">Sound on</button>
-  <button id="motion" type="button">Pause motion</button>
-  <button id="full" type="button">Full screen</button>
+  <button id="sound" type="button" aria-label="Turn sound on" title="Turn sound on"></button>
+  <button id="motion" type="button" aria-label="Pause motion" title="Pause motion"></button>
+  <button id="full" type="button" aria-label="Full screen" title="Full screen"></button>
 </div>
 
 <div id="loader" role="status">

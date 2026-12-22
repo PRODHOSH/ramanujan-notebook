@@ -5,6 +5,7 @@ import Lenis from 'lenis';
 import { createWorld, LAMP } from './world.js';
 import { BEATS, CHAPTERS } from './story.js';
 import { magic, LINES } from './pages.js';
+import { tall, lite } from './device.js';
 import { createSound } from './sound.js';
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
@@ -47,9 +48,25 @@ const { camera, book, portal, live, spreads } = w;
 const S = {
   px: 0.75, py: 2.35, pz: 6.5, tx: 0.2, ty: 1.16, tz: -0.5,
   open: 0, page: 0, lamp: 1, moon: 1, dive: 0, dolly: 0, pan: 0, fade: 1, shade: 0,
-  storm: 0, cube: 0, swap: 0, beads: 0, focus: 1, year: 1887.97, ruler: 0,
+  storm: 0, cube: 0, swap: 0, beads: 0, focus: 1, year: 1887.97, ruler: 0, lift: 0,
 };
-const SHOT = {
+// Upright framing: look at a point from a direction, far enough back to fit `width` across.
+// `lift` slides the subject up the screen to leave room for the words underneath.
+const REF = 0.462;
+const view = (tx, ty, tz, width, dx, dy, dz, lift = 0.19) => {
+  const d = width / 2 / (Math.tan((23 * Math.PI) / 180) * REF) / Math.hypot(dx, dy, dz);
+  return { px: tx + dx * d, py: ty + dy * d, pz: tz + dz * d, tx, ty, tz, lift };
+};
+const cam = (wide, upright) => (tall ? upright : wide);
+const SHOT = tall ? {
+  spread: view(0, 0.1, 0, 4.5, 0, 1, 0.5),
+  leftPage: view(-1.02, 0.2, 0, 2.3, 0, 1, 0.45),
+  rightPage: view(1.02, 0.2, 0, 2.5, 0, 1, 0.45, 0.225),
+  storm: view(0.3, 1.7, -0.3, 5, -0.15, 0.3, 1),
+  cubes: view(0.2, 0.5, 0, 4.5, 0.35, 0.6, 1),
+  night: view(-0.6, 0.1, 0, 3.8, 0, 1, 0.6),
+  above: view(0, 0.3, -0.2, 4.1, 0, 1, 0.25, 0.1),
+} : {
   spread: { px: -1.35, py: 6.5, pz: 4.7, tx: -1.35, ty: 0, tz: 0.12 }, // words on the left
   spreadR: { px: 1.35, py: 6.5, pz: 4.7, tx: 1.35, ty: 0, tz: 0.12 }, // words on the right
   leftPage: { px: -2.15, py: 5.1, pz: 3.0, tx: -2.15, ty: 0.1, tz: 0.12 },
@@ -60,6 +77,11 @@ const SHOT = {
   night: { px: 1.2, py: 7.6, pz: 5.6, tx: 0.9, ty: 0, tz: -0.1 },
   above: { px: 0, py: 4.6, pz: 1.4, tx: 0, ty: 0.3, tz: -0.18 },
 };
+
+if (tall) {
+  SHOT.spreadR = SHOT.portrait = SHOT.leftPage;
+  Object.assign(S, view(1.75, 1.35, -0.6, 4.7, -0.12, 0.26, 1, -0.13));
+}
 
 // ---- timeline: one unit is roughly one flick of the wheel --------------------
 const tl = gsap.timeline({ paused: true, defaults: { ease: 'power2.inOut' } });
@@ -97,7 +119,8 @@ const turn = (k, d = 1.5, when = T) => {
 const spreadAt = (t) => turns.findLast(([when]) => when <= t)?.[1] ?? 0;
 
 // A picture chapter: turn to the plate, fall into it, drift, come back out.
-function plate(k, pans, beats) {
+function plate(k, pans, beats, upright) {
+  if (tall) pans = upright;
   turn(k);
   to(SHOT.above, 1.6, T);
   T += 1.25;
@@ -126,10 +149,10 @@ to({ ...SHOT.spread, ruler: 1 }, 2, T);
 T += 1.5;
 say('open', T, 1.9);
 T += 2.1;
-plate(1, [-0.45, 0.5], [['street', 2.4]]);
+plate(1, [-0.45, 0.5], [['street', 2.4]], [0.25, 1.1]);
 leavePlate(SHOT.above, 1.2);
-plate(2, [0.5, -0.1], [['slate', 2.4]]);
-leavePlate(SHOT.spread);
+plate(2, [0.5, -0.1], [['slate', 2.4]], [-1.1, 0.35]);
+leavePlate(cam(SHOT.spread, SHOT.rightPage));
 turn(3);
 T += 1.1;
 say('square', T, 2.4);
@@ -139,7 +162,7 @@ to(SHOT.storm, 2.2, T + 0.3);
 to({ storm: 1, moon: 1.3 }, 2.6, T + 0.8, 'none');
 T += 1.9;
 say('carr', T, 2.9);
-to({ px: 1.6, pz: 8.4, py: 2.4, tx: -0.3 }, 3, T + 0.6, 'sine.inOut');
+to(cam({ px: 1.6, pz: 8.4, py: 2.4, tx: -0.3 }, view(0.4, 1.9, -0.3, 5, 0.2, 0.2, 1)), 3, T + 0.6, 'sine.inOut');
 T += 3.0;
 to({ storm: 0, moon: 1 }, 1.7, T - 0.2, 'none');
 to(SHOT.leftPage, 2, T);
@@ -157,30 +180,30 @@ to(SHOT.rightPage, 1.5);
 T += 0.9;
 say('radical', T, 2.6);
 T += 2.7;
-plate(7, [0.2, -0.5], [['port', 2], ['rao', 2]]);
+plate(7, [0.2, -0.5], [['port', 2], ['rao', 2]], [0.35, 1.0]);
 leavePlate(SHOT.spreadR);
 turn(8);
 T += 1.1;
 say('letter', T, 2);
-to({ px: 1.15, tx: 1.15, py: 4.9, pz: 3.1 }, 2, T);
+to(cam({ px: 1.15, tx: 1.15, py: 4.9, pz: 3.1 }, view(-1.02, 0.2, 0, 2.15, 0, 1, 0.4)), 2, T);
 T += 2.1;
 to(SHOT.rightPage, 1.4);
 T += 0.5;
 say('theorems', T, 2.1);
 T += 2.2;
 turn(9);
-to({ px: 1.5, tx: 1.5, py: 5.9, pz: 3.9, tz: 0.1 }, 1.5);
+to(cam({ px: 1.5, tx: 1.5, py: 5.9, pz: 3.9, tz: 0.1 }, SHOT.leftPage), 1.5);
 T += 1.1;
 say('hardy', T, 2.4);
 T += 2.5;
-to({ px: -1.3, py: 1.5, pz: 6.4, tx: -0.1, ty: 1.9, tz: -1.4, focus: 0.15, lamp: 1.35 }, 1.8);
+to({ ...cam({ px: -1.3, py: 1.5, pz: 6.4, tx: -0.1, ty: 1.9, tz: -1.4 }, view(1.6, 1.5, -1.2, 4.6, -0.25, 0.14, 1, -0.12)), focus: 0.15, lamp: 1.35 }, 1.8);
 T += 1.2;
 say('noticed', T, 1.5);
 T += 1.6;
 to({ focus: 1, lamp: 1 }, 1);
-plate(10, [-0.2, 0.45], [['ship', 2.5]]);
+plate(10, [-0.2, 0.45], [['ship', 2.5]], [0.2, 0.75]);
 leavePlate(SHOT.above, 1.2);
-plate(11, [0.35, -0.4], [['trinity', 2.7]]);
+plate(11, [0.35, -0.4], [['trinity', 2.7]], [1.0, 0.5]);
 leavePlate(SHOT.rightPage);
 turn(12);
 to({ beads: 1 }, 1.4, T + 0.9, 'none');
@@ -195,13 +218,13 @@ T += 2.2;
 say('taxi', T, 1.7);
 T += 1.8;
 to({ swap: 1 }, 2.6, T, 'none');
-to({ px: 3.1, py: 2.9, pz: 5.6 }, 2.8, T, 'sine.inOut');
+to(cam({ px: 3.1, py: 2.9, pz: 5.6 }, view(0.3, 0.5, 0, 4.3, 0.2, 0.45, 1)), 2.8, T, 'sine.inOut');
 T += 1.7;
 say('taxi2', T, 2.3);
 T += 2.4;
 to({ cube: 0 }, 1, T, 'none');
 T += 0.8;
-plate(14, [-0.45, 0.3], [['room', 2.7]]);
+plate(14, [-0.45, 0.3], [['room', 2.7]], [-1.1, -0.2]);
 leavePlate(SHOT.portrait);
 turn(15);
 T += 1.4;
@@ -210,12 +233,12 @@ to({ lamp: 0 }, 0.9, T + 0.7, 'power2.in');
 to({ moon: 5, ...SHOT.night }, 2.4, T + 0.9);
 T += 2.7;
 to({ lamp: 1, moon: 1 }, 1.1, T, 'power2.out');
-to({ ...SHOT.spreadR, px: 1.6, tx: 1.6 }, 2, T);
+to(cam({ ...SHOT.spreadR, px: 1.6, tx: 1.6 }, SHOT.leftPage), 2, T);
 turn(16, 1.6, T + 0.4);
 T += 1.3;
 say('lost', T, 2.2);
 T += 2.3;
-to({ px: -0.3, py: 1.9, pz: 7.2, tx: -0.45, ty: 1.7, tz: -1.4, focus: 0.1 }, 2);
+to({ ...cam({ px: -0.3, py: 1.9, pz: 7.2, tx: -0.45, ty: 1.7, tz: -1.4 }, view(1.5, 1.5, -1, 5, -0.12, 0.2, 1, -0.2)), focus: 0.1 }, 2);
 T += 1.4;
 say('end', T, Infinity);
 at.end = stops[stops.length - 1] = T + 1.2;
@@ -225,7 +248,7 @@ tl.to({}, { duration: 0.01 }, T);
 const LEN = tl.duration();
 
 // ---- scroll ------------------------------------------------------------------
-const UNIT = 0.62; // viewport heights per timeline unit
+const UNIT = tall ? 0.46 : 0.62; // viewport heights per timeline unit
 $('#track').style.height = `${LEN * UNIT * 100 + 100}vh`;
 const lenis = new Lenis({ lerp: calm.matches ? 1 : 0.085, wheelMultiplier: 0.9 });
 const drive = gsap.to(tl, { time: LEN, ease: 'none', paused: true, duration: 1 });
@@ -336,19 +359,37 @@ $('#n').addEventListener('input', (e) => {
   redraw(live.parts, n, Number(P[n]));
 });
 
+const ICONS = {
+  muted: 'M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM16 9.5l5 5M21 9.5l-5 5',
+  loud: 'M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4.2 4.2 0 0 1 0 6M18.2 6.3a8 8 0 0 1 0 11.4',
+  pause: 'M8.5 5.5v13M15.5 5.5v13',
+  play: 'M8 5.5v13l10.5-6.5z',
+  expand: 'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5',
+  shrink: 'M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5',
+};
+const face = (el, icon, name) => {
+  el.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[icon]}"/></svg>`;
+  el.ariaLabel = el.title = name;
+};
 const sound = createSound();
-$('#sound').onclick = (e) => (e.currentTarget.textContent = sound.toggle() ? 'Sound off' : 'Sound on');
+const soundFace = (on) => face($('#sound'), on ? 'loud' : 'muted', on ? 'Turn sound off' : 'Turn sound on');
+$('#sound').onclick = () => soundFace(sound.toggle());
+soundFace(false);
 let paused = calm.matches;
 const motionBtn = $('#motion');
-const label = () => (motionBtn.textContent = paused ? 'Play motion' : 'Pause motion');
+const label = () => face(motionBtn, paused ? 'play' : 'pause', paused ? 'Play motion' : 'Pause motion');
 motionBtn.onclick = () => ((paused = !paused), label());
 label();
+$('#full').hidden = !document.fullscreenEnabled; // iPhones have no page full screen
 $('#full').onclick = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen());
-document.addEventListener('fullscreenchange', () => ($('#full').textContent = document.fullscreenElement ? 'Leave full screen' : 'Full screen'));
+const fullFace = () => (document.fullscreenElement ? face($('#full'), 'shrink', 'Leave full screen') : face($('#full'), 'expand', 'Full screen'));
+document.addEventListener('fullscreenchange', fullFace);
+fullFace();
 
 // ---- frame ---------------------------------------------------------------------
 const mouse = { x: 0, y: 0, sx: 0, sy: 0 };
 addEventListener('pointermove', (e) => {
+  if (e.pointerType === 'touch') return;
   mouse.x = e.clientX / innerWidth - 0.5;
   mouse.y = e.clientY / innerHeight - 0.5;
 });
@@ -409,11 +450,15 @@ function frame(dt) {
   }
   const sway = 1 - S.dive;
   // hold framing on squarer screens by stepping back
-  const back = Math.max(1, 1.72 / camera.aspect);
+  const back = tall ? Math.max(0.8, REF / camera.aspect) : Math.max(1, 1.72 / camera.aspect);
   camera.position.set(tx + (px - tx) * (1 + (back - 1) * sway), ty + (py - ty) * (1 + (back - 1) * sway), tz + (pz - tz) * (1 + (back - 1) * sway));
   camera.position.x += mouse.sx * 0.55 * sway;
   camera.position.y -= mouse.sy * 0.35 * sway;
   camera.lookAt(tx, ty, tz);
+  if (tall) {
+    const { clientWidth: cw, clientHeight: ch } = w.renderer.domElement;
+    camera.setViewOffset(cw, ch, 0, S.lift * sway * ch, cw, ch);
+  }
   camera.updateMatrixWorld();
 
   const f = wob(clock) * S.lamp;
@@ -441,7 +486,7 @@ function frame(dt) {
   w.dof.cocMaterial.focusRange = 2.6 + S.storm * 5 + S.cube * 1.5;
   w.dof.bokehScale = S.focus < 1 ? 3.2 + (1 - S.focus) * 2 : 3.2;
 
-  shade.style.opacity = S.shade;
+  shade.style.opacity = tall ? Math.max(S.shade, S.ruler * gsap.utils.clamp(0, 1, 1 + S.lift * 8)) : S.shade;
   ruler.style.opacity = S.ruler;
   ruler.style.pointerEvents = S.ruler > 0.5 ? 'auto' : 'none';
   marker.style.transform = `translateX(${pct(S.year)}%)`;
@@ -458,7 +503,7 @@ function frame(dt) {
     inside = now;
     for (const p of w.props) p.visible = !inside;
     book.visible = !inside;
-    w.ao.enabled = !inside && w.quality() < 2;
+    w.ao.enabled = !inside && !lite && w.quality() < 2;
     w.renderer.shadowMap.autoUpdate = !inside;
   }
 
@@ -484,6 +529,12 @@ function stream() {
   const want = [];
   for (const k of heading === null ? [from] : [heading, from]) for (const d of NEAR) if (spreads[k + d]) want.push(k + d);
   for (const k of want) for (const c of spreads[k]) if (c.needs) w.fetchPicture(c.needs);
+  if (lite) {
+    // phones keep only the nearby pages in memory
+    spreads.forEach((pair, k) => !want.some((n) => Math.abs(n - k) <= 1) && pair.forEach((c) => c.written && c.forget()));
+    const c = want.flatMap((k) => spreads[k]).find(writable);
+    return c && write(c);
+  }
   // text pages cost no download, so spare moments go to writing the rest of the book
   for (const k of new Set([...want, ...spreads.keys()])) {
     const c = spreads[k].find(writable);
@@ -511,6 +562,14 @@ gsap.ticker.add((time) => {
 
 const mark = (n) => performance.mark(n);
 const paint = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+// turning the device swaps the whole set of shots, so rebuild and come back to the same moment
+addEventListener('resize', () => {
+  if (innerWidth / innerHeight < 0.9 === tall || document.activeElement?.matches('input')) return;
+  sessionStorage.setItem('at', tl.time() / LEN);
+  location.reload();
+});
+const resume = +sessionStorage.getItem('at');
+sessionStorage.removeItem('at');
 scrollTo(0, 0);
 mark('assets');
 writeOpen();
@@ -529,6 +588,7 @@ gsap.to('#loader', { autoAlpha: 0, duration: 0.8 });
 // while the title is being read, so none of them hitches on entry.
 w.warm().then(() => {
   mark('warm');
+  if (resume) lenis.scrollTo(yOf(resume * LEN), { immediate: true, force: true });
   idle(keepStreaming);
 });
 

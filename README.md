@@ -25,7 +25,7 @@ Three things to try with an audience:
 
 ## Presenting
 
-Use a laptop. The site isn't designed for phones.
+A laptop is best for presenting. On phones, the site switches to its own upright layout: swipe to move through it.
 
 | Key | Action |
 | --- | --- |

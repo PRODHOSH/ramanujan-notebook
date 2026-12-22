@@ -1,4 +1,5 @@
 // Everything written, printed or pasted into the notebook. One canvas per page side.
+import { lite } from './device.js';
 import { t, row, frac, root, sup, paren, put, wrap, PRINT } from './ink.js';
 
 export const PW = 1240;
@@ -61,6 +62,7 @@ function paper(seed) {
 const sheets = [];
 const sheet = (i) => (sheets[i] ??= paper([11, 977, 5051][i]));
 
+const K = lite ? 0.65 : 1; // phones get smaller pages, which keeps them inside Safari's memory limit
 let n = 0;
 // A page starts as a scrap of plain paper and is only written when the story gets near it.
 // `needs` names the picture it carries, if any.
@@ -74,12 +76,18 @@ function page(draw, { ruled = true, needs } = {}) {
   c.needs = needs;
   c.written = false;
   c.write = () => {
-    c.width = PW;
-    c.height = PH;
+    c.width = PW * K;
+    c.height = PH * K;
+    x.scale(K, K);
     c.written = true;
     c.redraw(...last);
     c.texture.dispose(); // the canvas changed size, so the GPU copy has to be remade
     c.texture.needsUpdate = true;
+  };
+  c.forget = () => {
+    c.width = c.height = 4;
+    c.written = false;
+    c.texture.dispose();
   };
   c.redraw = (...args) => {
     last = args;
