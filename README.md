@@ -6,20 +6,17 @@
 
 The early life and mathematical awakening of Srinivasa Ramanujan,<br>told as a 3D story you scroll through.
 
-<a href="https://ramanujan-notebook.pages.dev/"><img src="docs/open.svg" height="44" alt="Open the live site"></a>
+[![Live site](https://img.shields.io/badge/Live_site-ramanujan--notebook.pages.dev-a8402b?style=for-the-badge)](https://ramanujan-notebook.pages.dev/)
 
-<p>
-<img src="docs/tag-threejs.svg" height="26" alt="Three.js">
-<img src="docs/tag-gsap.svg" height="26" alt="GSAP">
-<img src="docs/tag-vite.svg" height="26" alt="Vite">
-<img src="docs/tag-cloudflare.svg" height="26" alt="Cloudflare Pages">
-</p>
-<br>
+![Three.js](https://img.shields.io/badge/Three.js-000000?style=for-the-badge&logo=threedotjs&logoColor=white)
+![GSAP](https://img.shields.io/badge/GSAP-0AE448?style=for-the-badge&logo=gsap&logoColor=black)
+![Vite](https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white)
+![Cloudflare Pages](https://img.shields.io/badge/Cloudflare_Pages-F38020?style=for-the-badge&logo=cloudflare&logoColor=white)
 
 </div>
 
-> **Presented at the Mathematics Club's Ramanujan event, for Ramanujan Week.**
-> Ramanujan was born on 22 December 1887. India celebrates the date as National Mathematics Day.
+> **Presented at the Mathematics Club's Ramanujan event at VIT Chennai, for Ramanujan Week.**<br>
+> Ramanujan was born on 22 December 1887, and India keeps the date as National Mathematics Day.
 
 ## Why it exists
 
@@ -124,6 +121,6 @@ Then open [localhost:5187](http://localhost:5187). `npm run build` puts the fini
 
 <div align="center">
 
-Made by [Prodhosh](https://github.com/PRODHOSH)
+Made by [Prodhosh](https://github.com/PRODHOSH) for the Mathematics Club, VIT Chennai
 
 </div>
