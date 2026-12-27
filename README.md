@@ -14,6 +14,7 @@ The early life and mathematical awakening of Srinivasa Ramanujan,<br>told as a 3
 <img src="docs/tag-vite.svg" height="26" alt="Vite">
 <img src="docs/tag-cloudflare.svg" height="26" alt="Cloudflare Pages">
 </p>
+<br>
 
 </div>
 
