@@ -359,6 +359,7 @@ $('#n').addEventListener('input', (e) => {
   redraw(live.parts, n, Number(P[n]));
 });
 
+const by = $('#by');
 const ICONS = {
   muted: 'M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM16 9.5l5 5M21 9.5l-5 5',
   loud: 'M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4.2 4.2 0 0 1 0 6M18.2 6.3a8 8 0 0 1 0 11.4',
@@ -488,6 +489,10 @@ function frame(dt) {
 
   shade.style.opacity = tall ? Math.max(S.shade, S.ruler * gsap.utils.clamp(0, 1, 1 + S.lift * 8)) : S.shade;
   ruler.style.opacity = S.ruler;
+  if (by.hidden === tl.time() > at.end - 0.6) {
+    by.hidden = !by.hidden;
+    by.firstChild.src ||= 'photos/prodhosh.webp';
+  }
   ruler.style.pointerEvents = S.ruler > 0.5 ? 'auto' : 'none';
   marker.style.transform = `translateX(${pct(S.year)}%)`;
   const mark = marks.findLast((m) => +m.dataset.y <= S.year + 0.1);

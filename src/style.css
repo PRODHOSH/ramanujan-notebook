@@ -69,6 +69,11 @@ button:hover { color: var(--cream); }
 #tools button { color: var(--cream); text-shadow: 0 0 10px rgba(7,5,4,.95), 0 0 3px rgba(7,5,4,.9); }
 #tools button { width: 44px; height: 44px; padding: 0; display: grid; place-items: center; }
 #tools button[hidden] { display: none; }
+#by { display: flex; align-items: center; gap: .6rem; height: 44px; margin-right: .5rem; color: var(--cream); text-decoration: none; text-shadow: 0 0 10px rgba(7,5,4,.95); transition: opacity .6s var(--ease); }
+#by[hidden] { display: none; }
+@starting-style { #by { opacity: 0; } }
+#by img { width: 32px; height: 32px; border-radius: 50%; }
+#by:hover { text-decoration: underline; text-underline-offset: 5px; }
 #tools svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 5px rgba(7,5,4,.95)); }
 #tools button:hover svg { stroke-width: 2.2; }
 #tools { position: fixed; z-index: 4; top: 1.2rem; right: calc(var(--edge) - 10px); display: flex; gap: .4rem; font-size: .92rem; transition: opacity .5s var(--ease); }
