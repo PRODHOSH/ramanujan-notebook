@@ -69,11 +69,13 @@ button:hover { color: var(--cream); }
 #tools button { color: var(--cream); text-shadow: 0 0 10px rgba(7,5,4,.95), 0 0 3px rgba(7,5,4,.9); }
 #tools button { width: 44px; height: 44px; padding: 0; display: grid; place-items: center; }
 #tools button[hidden] { display: none; }
-#by { display: flex; align-items: center; gap: .6rem; height: 44px; margin-right: .5rem; color: var(--cream); text-decoration: none; text-shadow: 0 0 10px rgba(7,5,4,.95); transition: opacity .6s var(--ease); }
+/* closing signature: the free corner opposite the controls */
+#by { position: fixed; z-index: 4; top: 1.2rem; left: var(--edge); display: flex; align-items: center; gap: .75rem; color: var(--cream); text-decoration: none; font-size: 1.12rem; line-height: 1.15; text-shadow: 0 0 10px rgba(7,5,4,.95); transition: opacity .8s var(--ease); }
 #by[hidden] { display: none; }
 @starting-style { #by { opacity: 0; } }
-#by img { width: 32px; height: 32px; border-radius: 50%; }
-#by:hover { text-decoration: underline; text-underline-offset: 5px; }
+#by img { width: 44px; height: 44px; border-radius: 50%; }
+#by small { display: block; font-size: .8rem; opacity: .75; }
+#by:hover span { text-decoration: underline; text-underline-offset: 4px; }
 #tools svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 5px rgba(7,5,4,.95)); }
 #tools button:hover svg { stroke-width: 2.2; }
 #tools { position: fixed; z-index: 4; top: 1.2rem; right: calc(var(--edge) - 10px); display: flex; gap: .4rem; font-size: .92rem; transition: opacity .5s var(--ease); }
@@ -125,6 +127,7 @@ body:not(.ready) #tools { opacity: 0; pointer-events: none; }
   .beat .figure { font-size: 1.7rem; min-height: 0; }
   #shade { height: 100lvh; background: linear-gradient(to top, rgba(7,5,4,.96) 12%, rgba(7,5,4,.86) 34%, rgba(7,5,4,.5) 50%, transparent 64%); }
   #tools { top: calc(.7rem + env(safe-area-inset-top)); gap: .2rem; }
+  #by { top: calc(.7rem + env(safe-area-inset-top)); }
   #ruler { bottom: calc(.5rem + env(safe-area-inset-bottom)); }
   #ruler::before { display: none; }
   #ruler button { font-size: .84rem; padding-inline: 0; }

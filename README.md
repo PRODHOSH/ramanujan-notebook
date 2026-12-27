@@ -6,12 +6,12 @@
 
 The early life and mathematical awakening of Srinivasa Ramanujan,<br>told as a 3D story you scroll through.
 
-[![Open the live site](https://img.shields.io/badge/Open_the_live_site-c8553d?style=for-the-badge)](https://ramanujan-notebook.pages.dev/)
+<a href="https://ramanujan-notebook.pages.dev/"><img src="docs/open.svg" height="44" alt="Open the live site"></a>
 
-![Three.js](https://img.shields.io/badge/Three.js-2b211a?logo=threedotjs&logoColor=ecdcc0)
-![GSAP](https://img.shields.io/badge/GSAP-2b211a?logo=gsap&logoColor=ecdcc0)
-![Vite](https://img.shields.io/badge/Vite-2b211a?logo=vite&logoColor=ecdcc0)
-![Cloudflare Pages](https://img.shields.io/badge/Cloudflare_Pages-2b211a?logo=cloudflare&logoColor=ecdcc0)
+<img src="docs/tag-threejs.svg" height="26" alt="Three.js">
+<img src="docs/tag-gsap.svg" height="26" alt="GSAP">
+<img src="docs/tag-vite.svg" height="26" alt="Vite">
+<img src="docs/tag-cloudflare.svg" height="26" alt="Cloudflare Pages">
 
 </div>
 
