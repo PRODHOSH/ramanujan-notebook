@@ -8,10 +8,12 @@ The early life and mathematical awakening of Srinivasa Ramanujan,<br>told as a 3
 
 <a href="https://ramanujan-notebook.pages.dev/"><img src="docs/open.svg" height="44" alt="Open the live site"></a>
 
+<p>
 <img src="docs/tag-threejs.svg" height="26" alt="Three.js">
 <img src="docs/tag-gsap.svg" height="26" alt="GSAP">
 <img src="docs/tag-vite.svg" height="26" alt="Vite">
 <img src="docs/tag-cloudflare.svg" height="26" alt="Cloudflare Pages">
+</p>
 
 </div>
 
